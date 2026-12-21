@@ -27,4 +27,4 @@ By contributing to this project, you agree that:
 
 ## Security
 
-Please do not disclose suspected vulnerabilities in public issues or pull requests.
+See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
