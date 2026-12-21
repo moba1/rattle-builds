@@ -2,8 +2,11 @@
 
 ## Issues and pull requests
 
-For feature requests and bug fixes, open an issue before submitting a pull request.
-If an issue already exists, use it instead. Link the issue in your pull request.
+Before submitting a pull request, find an existing issue or open one using
+the **Bug report** or **Feature request** template.
+
+Link the issue in your pull request and check the box to confirm that you
+agree to the terms in this document.
 
 ## Commits
 
