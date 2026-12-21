@@ -20,6 +20,34 @@ fix: include the license in release archives
 docs: explain how to verify a release
 ```
 
+### Signing with gitsign
+
+With Git and [mise](https://mise.jdx.dev/) installed, run these commands
+from the repository root to install the pinned tools and configure Git
+for this repository. This replaces any local Git signing program for X.509.
+
+```sh
+mise install
+git config --local gpg.format x509
+git config --local gpg.x509.program "$(mise which gitsign)"
+```
+
+After staging your changes, run `git commit -S` and sign in through the
+browser. Sigstore records your signing identity in a public transparency log.
+
+To verify a commit signed by moba1 through GitHub, run the following command.
+For another signer, use their expected certificate identity and issuer.
+Replace `HEAD` with the commit you want to check.
+
+```sh
+mise exec -- gitsign verify \
+  --certificate-identity=10000486+moba1@users.noreply.github.com \
+  --certificate-oidc-issuer=https://github.com/login/oauth HEAD
+```
+
+Check that the Git signature, Rekor entry, and certificate claims all
+validate.
+
 ## Licensing
 
 By contributing to this project, you agree that:
