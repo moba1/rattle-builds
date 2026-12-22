@@ -8,11 +8,26 @@ the **Bug report** or **Feature request** template.
 Link the issue in your pull request and check the box to confirm that you
 agree to the terms in this document.
 
+## Markdown checks
+
+Install [mise](https://mise.jdx.dev/), then run these commands from the
+repository root.
+
+```sh
+mise install
+mise exec -- prek install
+```
+
+The pre-commit hook runs markdownlint-cli2 on staged Markdown files except
+`LICENSE.md`. Run `mise exec -- prek run --all-files` to check all tracked
+Markdown files covered by the hook.
+
 ## Commits
 
 Sign every commit. You can use [gitsign](https://github.com/sigstore/gitsign).
 
-Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for each commit.
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+for each commit.
 
 ```text
 feat: add Linux arm64 builds
@@ -53,8 +68,10 @@ validate.
 By contributing to this project, you agree that:
 
 - Your contributions are licensed under the Apache License 2.0.
-- You grant the project maintainers and their successors the right to sublicense and relicense your contributions.
-- To the extent permitted by applicable law, you agree not to exercise your moral rights in relation to your contributions.
+- You grant the project maintainers and their successors the right to
+  sublicense and relicense your contributions.
+- To the extent permitted by applicable law, you agree not to exercise
+  your moral rights in relation to your contributions.
 
 ## Security
 

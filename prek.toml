@@ -1,0 +1,10 @@
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "markdownlint-cli2"
+name = "Lint Markdown"
+language = "system"
+entry = "mise exec -- markdownlint-cli2"
+types = ["markdown"]
+exclude = '^LICENSE\.md$'
