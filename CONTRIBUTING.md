@@ -18,13 +18,15 @@ mise install
 ```
 
 After installing the tools, mise runs `prek install` to register the
-pre-commit hook. It checks staged files with the following tools.
+pre-commit hook. It runs the following checks.
 
-- `markdownlint-cli2` checks Markdown files except `LICENSE.md`.
-- `actionlint` checks GitHub Actions workflows.
+- `markdownlint-cli2` checks staged Markdown files except `LICENSE.md`.
+- `actionlint` checks staged GitHub Actions workflows.
+- Gitleaks scans the commit history for secrets. Staged changes are outside
+  the scope of this scan until you commit them.
 
-On pull requests, CI runs the same checks on all tracked files.
-To run them locally, use `mise exec -- prek run --all-files`.
+On pull requests, CI lints all tracked files and scans the commit history.
+To run the same checks locally, use `mise exec -- prek run --all-files`.
 
 ## Commits
 

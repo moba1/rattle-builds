@@ -14,3 +14,11 @@ name = "Lint GitHub Actions workflows"
 language = "system"
 entry = "mise exec -- actionlint"
 files = '^\.github/workflows/[^/]+\.ya?ml$'
+
+[[repos.hooks]]
+id = "gitleaks"
+name = "Scan for secrets"
+language = "system"
+entry = "mise exec -- gitleaks git --redact"
+pass_filenames = false
+always_run = true
