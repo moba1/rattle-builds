@@ -23,7 +23,7 @@ pre-commit hook. It checks staged files with the following tools.
 - `markdownlint-cli2` checks Markdown files except `LICENSE.md`.
 - `actionlint` checks GitHub Actions workflows.
 
-On pushes and pull requests, CI runs the same checks on all tracked files.
+On pull requests, CI runs the same checks on all tracked files.
 To run them locally, use `mise exec -- prek run --all-files`.
 
 ## Commits
