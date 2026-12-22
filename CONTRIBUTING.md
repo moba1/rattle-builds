@@ -28,7 +28,8 @@ To run them locally, use `mise exec -- prek run --all-files`.
 
 ## Commits
 
-Sign every commit. You can use [gitsign](https://github.com/sigstore/gitsign).
+We encourage signing commits. You can use
+[gitsign](https://github.com/sigstore/gitsign).
 
 Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 for each commit.
