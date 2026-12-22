@@ -15,14 +15,14 @@ concurrency:
 jobs:
   resolve:
     runs-on: ubuntu-slim
-    permissions:
-      actions: read
-      contents: read
     outputs:
       sha: ${{ steps.upstream.outputs.sha }}
       tag: ${{ steps.upstream.outputs.tag }}
       needed: ${{ steps.upstream.outputs.needed }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Resolve upstream commit and release state
         id: upstream
         env:
@@ -30,7 +30,7 @@ jobs:
           UPSTREAM_REPOSITORY: anthropics/rattle
           UPSTREAM_REF: HEAD
           TARGET_REPOSITORY: ${{ github.repository }}
-        run: mise exec -- bash scripts/resolve-release.sh
+        run: bash scripts/resolve-release.sh
 
   build:
     needs: resolve
