@@ -1,0 +1,76 @@
+name: Build Rattle
+
+on:
+  schedule:
+    - cron: '17 18 * * *' # 03:17 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rattle-linux-x86_64
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.upstream.outputs.sha }}
+      needed: ${{ steps.upstream.outputs.needed }}
+    steps:
+      - name: Check for an existing build of upstream HEAD
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api repos/anthropics/rattle/commits/HEAD --jq .sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "[Upstream commit](https://github.com/anthropics/rattle/commit/$sha)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=rattle-linux-x86_64-$sha" \
+              --jq '[.artifacts[] | select(.expired == false)] | length')
+            if [[ "$count" -gt 0 ]]; then
+              echo "An unexpired artifact already exists. Skipping build." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    if: needs.resolve.outputs.needed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: anthropics/rattle
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+      - name: Prepare the upstream Rust toolchain
+        working-directory: antt
+        run: |
+          rustup toolchain install
+          rustup target add x86_64-unknown-linux-musl
+      - name: Bootstrap Rattle and compare stages 4 and 5
+        working-directory: rattle
+        run: ./bootstrap.sh
+      - name: Collect notices and preserve executable permissions
+        run: |
+          # Reuse AnTT's lockfile for metadata queries about yanked crates.
+          sed -f - rattle/bootstrap/notices.sh > rattle/bootstrap/locked-notices.sh <<'SED'
+          /^  manifest=$(cargo metadata/i\  install -m 644 Cargo.lock "$work/fetch/Cargo.lock"
+          SED
+          bash rattle/bootstrap/locked-notices.sh
+          cp LICENSE NOTICE rattle/build/notices/
+          tar -C rattle/build -czf rattle-linux-x86_64.tar.gz rattle notices
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rattle-linux-x86_64-${{ needs.resolve.outputs.sha }}
+          path: rattle-linux-x86_64.tar.gz
+          if-no-files-found: error
