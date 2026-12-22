@@ -7,4 +7,10 @@ name = "Lint Markdown"
 language = "system"
 entry = "mise exec -- markdownlint-cli2"
 types = ["markdown"]
-exclude = '^LICENSE\.md$'
+
+[[repos.hooks]]
+id = "actionlint"
+name = "Lint GitHub Actions workflows"
+language = "system"
+entry = "mise exec -- actionlint"
+files = '^\.github/workflows/[^/]+\.ya?ml$'

@@ -8,7 +8,7 @@ the **Bug report** or **Feature request** template.
 Link the issue in your pull request and check the box to confirm that you
 agree to the terms in this document.
 
-## Markdown checks
+## Local checks and CI
 
 Install [mise](https://mise.jdx.dev/), then run these commands from the
 repository root.
@@ -18,9 +18,13 @@ mise install
 ```
 
 After installing the tools, mise runs `prek install` to register the
-pre-commit hook. The hook runs markdownlint-cli2 on staged Markdown files except
-`LICENSE.md`. Run `mise exec -- prek run --all-files` to check all tracked
-Markdown files covered by the hook.
+pre-commit hook. It checks staged files with the following tools.
+
+- `markdownlint-cli2` checks Markdown files except `LICENSE.md`.
+- `actionlint` checks GitHub Actions workflows.
+
+On pushes and pull requests, CI runs the same checks on all tracked files.
+To run them locally, use `mise exec -- prek run --all-files`.
 
 ## Commits
 
