@@ -1,0 +1,40 @@
+version: 2
+project_name: rattle
+builds:
+  - skip: true
+
+release:
+  github:
+    owner: moba1
+    name: rattle-builds
+  target_commitish: "{{ .Env.GITHUB_SHA }}"
+  prerelease: true
+  use_existing_draft: true
+  replace_existing_artifacts: true
+  name_template: "Rattle {{ .Env.RELEASE_DATE }}"
+  header: "Upstream commit: https://github.com/anthropics/rattle/commit/{{ .Env.UPSTREAM_SHA }}"
+  extra_files:
+    - glob: release-assets/rattle-linux-x86_64.tar.gz
+    - glob: release-assets/*.deb
+    - glob: release-assets/*.rpm
+
+changelog:
+  disable: true
+
+checksum:
+  name_template: checksums.txt
+  extra_files:
+    - glob: release-assets/rattle-linux-x86_64.tar.gz
+    - glob: release-assets/*.deb
+    - glob: release-assets/*.rpm
+
+signs:
+  - id: checksums
+    cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - --yes
+    artifacts: checksum

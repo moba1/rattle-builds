@@ -2,7 +2,7 @@ name: Build Rattle
 
 on:
   schedule:
-    - cron: '17 18 * * *' # 03:17 JST
+    - cron: "17 18 * * *" # 03:17 JST
   workflow_dispatch:
 
 permissions:
@@ -20,26 +20,17 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.upstream.outputs.sha }}
+      tag: ${{ steps.upstream.outputs.tag }}
       needed: ${{ steps.upstream.outputs.needed }}
     steps:
-      - name: Check for an existing build of upstream HEAD
+      - name: Resolve upstream commit and release state
         id: upstream
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          sha=$(gh api repos/anthropics/rattle/commits/HEAD --jq .sha)
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "[Upstream commit](https://github.com/anthropics/rattle/commit/$sha)" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=rattle-linux-x86_64-$sha" \
-              --jq '[.artifacts[] | select(.expired == false)] | length')
-            if [[ "$count" -gt 0 ]]; then
-              echo "An unexpired artifact already exists. Skipping build." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          fi
-          echo "needed=true" >> "$GITHUB_OUTPUT"
+          UPSTREAM_REPOSITORY: anthropics/rattle
+          UPSTREAM_REF: HEAD
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: mise exec -- bash scripts/resolve-release.sh
 
   build:
     needs: resolve
@@ -119,3 +110,36 @@ jobs:
           name: packages-linux-x86_64-${{ needs.resolve.outputs.sha }}
           path: dist/
           if-no-files-found: error
+
+  release:
+    needs: [resolve, test, package]
+    if: needs.resolve.outputs.needed == 'true'
+    runs-on: ubuntu-slim
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.14
+          install_args: go cosign goreleaser
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rattle-linux-x86_64-${{ needs.resolve.outputs.sha }}
+          path: release-assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-linux-x86_64-${{ needs.resolve.outputs.sha }}
+          path: release-assets
+      - name: Set the release date
+        run: echo "RELEASE_DATE=$(TZ=Asia/Tokyo date +%F)" >> "$GITHUB_ENV"
+      - name: Publish the signed release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GORELEASER_CURRENT_TAG: ${{ needs.resolve.outputs.tag }}
+          UPSTREAM_SHA: ${{ needs.resolve.outputs.sha }}
+        run: mise exec -- goreleaser release --clean
