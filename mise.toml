@@ -4,3 +4,6 @@ cosign = "3.1.2"
 node = "24.24.0"
 markdownlint-cli2 = "0.25.0"
 prek = "0.6.2"
+
+[hooks]
+postinstall = "prek install"

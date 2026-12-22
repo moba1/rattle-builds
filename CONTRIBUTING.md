@@ -15,10 +15,10 @@ repository root.
 
 ```sh
 mise install
-mise exec -- prek install
 ```
 
-The pre-commit hook runs markdownlint-cli2 on staged Markdown files except
+After installing the tools, mise runs `prek install` to register the
+pre-commit hook. The hook runs markdownlint-cli2 on staged Markdown files except
 `LICENSE.md`. Run `mise exec -- prek run --all-files` to check all tracked
 Markdown files covered by the hook.
 
