@@ -22,3 +22,25 @@ language = "system"
 entry = "mise exec -- gitleaks git --redact"
 pass_filenames = false
 always_run = true
+
+[[repos.hooks]]
+id = "shfmt"
+name = "Check shell formatting"
+language = "system"
+entry = "mise exec -- shfmt -d -i 2"
+files = '\.(sh|bash|bats)$'
+
+[[repos.hooks]]
+id = "shellcheck"
+name = "Lint shell scripts"
+language = "system"
+entry = "mise exec -- shellcheck"
+files = '\.(sh|bash|bats)$'
+
+[[repos.hooks]]
+id = "bats"
+name = "Test shell scripts"
+language = "system"
+entry = "mise exec -- bats --recursive tests"
+files = '\.(sh|bash|bats)$'
+pass_filenames = false

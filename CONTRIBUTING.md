@@ -22,6 +22,9 @@ pre-commit hook. It runs the following checks.
 
 - `markdownlint-cli2` checks staged Markdown files except `LICENSE.md`.
 - `actionlint` checks staged GitHub Actions workflows.
+- `shfmt` checks formatting and ShellCheck lints shell scripts and Bats tests.
+  Run `mise exec -- shfmt -w -i 2 path/to/script.sh` to format a file.
+- Bats runs the suite under `tests/` when shell scripts or tests change.
 - Gitleaks scans the commit history for secrets. Staged changes are outside
   the scope of this scan until you commit them.
 
