@@ -44,3 +44,18 @@ language = "system"
 entry = "mise exec -- bats --recursive tests"
 files = '\.(sh|bash|bats)$'
 pass_filenames = false
+
+[[repos.hooks]]
+id = "prettier-yaml"
+name = "Check YAML formatting"
+language = "system"
+entry = "mise exec -- prettier --check"
+files = '^compose\.test\.yaml$'
+
+[[repos.hooks]]
+id = "compose-config"
+name = "Validate Compose configuration"
+language = "system"
+entry = "docker compose -f compose.test.yaml config --quiet"
+files = '^compose\.test\.yaml$'
+pass_filenames = false

@@ -1,0 +1,21 @@
+name: rattle
+arch: amd64
+platform: linux
+version: "0.0.${GITHUB_RUN_NUMBER}"
+release: "1.git${UPSTREAM_SHORT}"
+maintainer: moba1 <10000486+moba1@users.noreply.github.com>
+description: Unofficial build of the Rattle compiler for Linux x86-64 with AVX2.
+homepage: https://github.com/moba1/rattle-builds
+license: Apache-2.0
+contents:
+  - src: package/rattle
+    dst: /usr/bin/rattle
+    file_info:
+      mode: 0755
+  - src: package/notices
+    dst: /usr/share/doc/rattle/notices
+    type: tree
+    packager: rpm
+  - src: package/copyright
+    dst: /usr/share/doc/rattle/copyright
+    packager: deb

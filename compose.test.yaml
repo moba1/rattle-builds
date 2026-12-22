@@ -1,0 +1,19 @@
+x-test: &test
+  network_mode: none
+  volumes:
+    - ./dist:/dist:ro
+    - ./scripts/test-package.sh:/test-package.sh:ro
+  entrypoint: ["bash", "/test-package.sh"]
+  environment:
+    RATTLE_DIST_DIR: /dist
+    RATTLE_INSTALL_ROOT: /
+
+services:
+  debian:
+    <<: *test
+    image: debian:13-slim
+    command: ["deb"]
+  fedora:
+    <<: *test
+    image: fedora:latest
+    command: ["rpm"]
