@@ -50,7 +50,7 @@ id = "prettier-yaml"
 name = "Check YAML formatting"
 language = "system"
 entry = "mise exec -- prettier --check"
-files = '^compose\.test\.yaml$'
+files = '^(compose\.test\.yaml|\.goreleaser\.yaml|\.github/workflows/build\.yml)$'
 
 [[repos.hooks]]
 id = "compose-config"
@@ -58,4 +58,12 @@ name = "Validate Compose configuration"
 language = "system"
 entry = "docker compose -f compose.test.yaml config --quiet"
 files = '^compose\.test\.yaml$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "goreleaser-config"
+name = "Validate GoReleaser configuration"
+language = "system"
+entry = "mise exec -- goreleaser check"
+files = '^\.goreleaser\.yaml$'
 pass_filenames = false
