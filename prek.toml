@@ -42,7 +42,7 @@ id = "bats"
 name = "Test shell scripts"
 language = "system"
 entry = "mise exec -- bats --recursive tests"
-files = '\.(sh|bash|bats)$'
+files = '(^Taskfile\.yml|\.(sh|bash|bats))$'
 pass_filenames = false
 
 [[repos.hooks]]
@@ -50,7 +50,7 @@ id = "prettier-yaml"
 name = "Check YAML formatting"
 language = "system"
 entry = "mise exec -- prettier --check"
-files = '^(compose\.test\.yaml|\.goreleaser\.yaml|\.github/workflows/build\.yml)$'
+files = '^(Taskfile\.yml|compose\.test\.yaml|\.goreleaser\.yaml|\.github/workflows/build\.yml)$'
 
 [[repos.hooks]]
 id = "compose-config"
@@ -66,4 +66,12 @@ name = "Validate GoReleaser configuration"
 language = "system"
 entry = "mise exec -- goreleaser check"
 files = '^\.goreleaser\.yaml$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "taskfile"
+name = "Parse Taskfile"
+language = "system"
+entry = "mise exec -- task --list-all"
+files = '^Taskfile\.yml$'
 pass_filenames = false

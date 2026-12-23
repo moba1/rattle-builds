@@ -3,12 +3,12 @@ set -euo pipefail
 
 # Adapt the upstream driver without changing its compiler flags or comparison.
 # Parameters
-#   $1 selects prepare or finish. Reads bootstrap.sh in the upstream directory.
+#   $1 selects prepare, finish or notices. Reads bootstrap.sh in the upstream directory.
 # Returns
 #   Writes the selected driver to stdout.
 # Errors
 #   Fails if the expected stage boundaries are missing, repeated or reordered.
-write_driver() {
+write_bootstrap_driver() {
   awk -v phase="$1" '
     /^  compile_with_antt build\/stage1\/bootstrap$/ {
       builds++
@@ -27,16 +27,40 @@ write_driver() {
   ' bootstrap.sh
 }
 
-# Run one part of the upstream bootstrap in a fresh checkout.
+# Reuse AnTT's lockfile so Cargo can resolve yanked crates during metadata queries.
 # Parameters
-#   $1 is prepare or finish, $2 is the Rattle directory.
+#   None. Reads bootstrap/notices.sh in the Rattle directory.
+# Returns
+#   Writes the adjusted script to stdout.
+# Errors
+#   Fails if the metadata command is missing or ambiguous.
+write_notices_driver() {
+  awk '
+    /^  manifest=\$\(cargo metadata / {
+      matches++
+      print "  install -m 644 Cargo.lock \"$work/fetch/Cargo.lock\""
+    }
+    { print }
+    END { if (matches != 1) exit 1 }
+  ' bootstrap/notices.sh
+}
+
+# Run the selected upstream script from its original directory.
+# Parameters
+#   $1 is prepare, finish or notices, $2 is the Rattle directory.
 #   $3 is the downloaded stage 1 executable for finish only.
 # Returns
-#   Produces build/stage1/bootstrap or build/rattle.
+#   Produces build/stage1/bootstrap, build/rattle or build/notices.
 # Errors
 #   Rejects missing inputs and propagates upstream failures.
 main() {
+  local writer=write_bootstrap_driver template=./split-bootstrap.XXXXXXXX
   case "${1:-}" in
+  notices)
+    [[ $# == 2 ]] || return 2
+    writer=write_notices_driver
+    template=bootstrap/locked-notices.XXXXXXXX
+    ;;
   prepare) [[ $# == 2 ]] || return 2 ;;
   finish)
     [[ $# == 3 && -f $3 && ! -L $3 ]] || return 2
@@ -47,10 +71,10 @@ main() {
   esac
 
   cd "$2"
-  driver=$(mktemp ./split-bootstrap.XXXXXXXX)
+  driver=$(mktemp "$template")
   trap 'rm -f -- "$driver"' EXIT
-  if ! write_driver "$1" >"$driver"; then
-    echo 'Unsupported upstream bootstrap.sh stage boundaries' >&2
+  if ! "$writer" "$1" >"$driver"; then
+    echo "Unsupported upstream script for $1" >&2
     return 1
   fi
   bash "$driver"
