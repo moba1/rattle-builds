@@ -1,4 +1,5 @@
 [tools]
+task = "3.55.0"
 gitsign = "0.17.1"
 cosign = "3.1.2"
 # markdownlint-cli2 requires Node.js 22 or later.
@@ -17,12 +18,3 @@ prettier = "3.10.3"
 
 [hooks]
 postinstall = "prek install"
-
-[tasks.package]
-run = "./scripts/package.sh"
-
-[tasks."test:packages"]
-run = [
-  "docker compose -f compose.test.yaml run --rm -T debian",
-  "docker compose -f compose.test.yaml run --rm -T fedora",
-]

@@ -1,0 +1,57 @@
+version: "3"
+
+tasks:
+  setup:rust:
+    desc: Install the upstream Rust toolchain and musl target
+    dir: upstream/antt
+    cmds:
+      - rustup toolchain install
+      - rustup target add x86_64-unknown-linux-musl
+
+  bootstrap:prepare:
+    desc: Build the stage 1 compiler with AnTT
+    deps: [setup:rust]
+    cmds:
+      - scripts/bootstrap.sh prepare upstream/rattle
+      - install -D upstream/rattle/build/stage1/bootstrap stage1/bootstrap
+
+  bootstrap:finish:
+    desc: Build stages 2 through 5 and compare stages 4 and 5
+    deps: [setup:rust]
+    cmds:
+      - scripts/bootstrap.sh finish upstream/rattle stage1/bootstrap
+
+  archive:
+    desc: Collect notices and archive the compiler
+    cmds:
+      - scripts/bootstrap.sh notices upstream/rattle
+      - cp upstream/LICENSE upstream/NOTICE upstream/rattle/build/notices/
+      - tar -C upstream/rattle/build -czf rattle-linux-x86_64.tar.gz rattle notices
+
+  test:compiler:
+    desc: Test the archived compiler with the upstream standard library
+    dir: upstream/rattle
+    cmds:
+      - mkdir -p build
+      - tar -xzf ../../rattle-linux-x86_64.tar.gz -C build rattle
+      - bazelisk test //tests/programs/cat:cat_test //tests/runner/stack:stack_test
+
+  package:
+    desc: Build Debian and RPM packages from the compiler archive
+    cmds:
+      - ./scripts/package.sh
+
+  test:packages:
+    desc: Install, test and remove packages on Debian and Fedora
+    cmds:
+      - docker compose -f compose.test.yaml run --rm -T debian
+      - docker compose -f compose.test.yaml run --rm -T fedora
+
+  release:
+    desc: Sign checksums and publish the GitHub release
+    env:
+      RELEASE_DATE:
+        sh: TZ=Asia/Tokyo date +%F
+    cmds:
+      - bash scripts/prepare-release-tag.sh
+      - goreleaser release --clean
