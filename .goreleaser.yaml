@@ -8,10 +8,10 @@ release:
     owner: moba1
     name: rattle-builds
   target_commitish: "{{ .Env.GITHUB_SHA }}"
-  prerelease: true
+  prerelease: false
   use_existing_draft: true
   replace_existing_artifacts: true
-  name_template: "Rattle {{ .Env.RELEASE_DATE }}"
+  name_template: "Rattle Nightly {{ .Env.RELEASE_DATE }}"
   header: "Upstream commit: https://github.com/anthropics/rattle/commit/{{ .Env.UPSTREAM_SHA }}"
   extra_files:
     - glob: release-assets/rattle-linux-x86_64.tar.gz
