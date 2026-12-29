@@ -14,7 +14,7 @@ Install [mise](https://mise.jdx.dev/), then run these commands from the
 repository root.
 
 ```sh
-mise install
+mise install --locked
 ```
 
 After installing the tools, mise runs `prek install` to register the
@@ -30,6 +30,11 @@ pre-commit hook. It runs the following checks.
 
 On pull requests, CI lints all tracked files and scans the commit history.
 To run the same checks locally, use `mise exec -- prek run --all-files`.
+
+When you change tool versions in `mise.toml`, run `mise lock` from the
+repository root, then run `mise install --locked` to verify the update.
+Review and commit `mise.lock` and any changes under `.mise/locks/` together
+with `mise.toml`.
 
 ## Commits
 
@@ -52,7 +57,7 @@ from the repository root to install the pinned tools and configure Git
 for this repository. This replaces any local Git signing program for X.509.
 
 ```sh
-mise install
+mise install --locked
 git config --local gpg.format x509
 git config --local gpg.x509.program "$(mise which gitsign)"
 ```
