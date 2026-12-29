@@ -31,10 +31,12 @@ pre-commit hook. It runs the following checks.
 On pull requests, CI lints all tracked files and scans the commit history.
 To run the same checks locally, use `mise exec -- prek run --all-files`.
 
-When you change tool versions in `mise.toml`, run `mise lock` from the
-repository root, then run `mise install --locked` to verify the update.
-Review and commit `mise.lock` and any changes under `.mise/locks/` together
-with `mise.toml`.
+After updating tool versions in `mise.toml`, run `mise lock` from the
+repository root to update the lockfiles. Then run `mise install --locked`
+to verify the changes.
+
+Review the changes to `mise.lock` and `.mise/locks/` and commit them
+along with `mise.toml`.
 
 ## Commits
 
